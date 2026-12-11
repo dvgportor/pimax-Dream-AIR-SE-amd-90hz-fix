@@ -1,0 +1,38 @@
+name: Build amdlvr64.dll
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build x64 Release DLL
+        shell: cmd
+        run: build.bat
+
+      - name: Package Release ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item amdlvr64.dll, install.bat, uninstall.bat, README.md, TECHNICAL_REPORT.md, LICENSE -Destination dist\
+          $hash = (Get-FileHash dist\amdlvr64.dll -Algorithm SHA256).Hash.ToLower()
+          "$hash  amdlvr64.dll" | Out-File -Encoding ascii dist\SHA256SUMS.txt
+          Compress-Archive -Path dist\* -DestinationPath pimax-amd-90hz-fix.zip -Force
+          Get-Content dist\SHA256SUMS.txt
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pimax-amd-90hz-fix
+          path: |
+            pimax-amd-90hz-fix.zip
+            dist/SHA256SUMS.txt

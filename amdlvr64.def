@@ -1,0 +1,5 @@
+LIBRARY amdlvr64
+EXPORTS
+    ALVRDisplayInit  @1
+    ALVRInit         @2
+    ALVRQueryVersion @3
