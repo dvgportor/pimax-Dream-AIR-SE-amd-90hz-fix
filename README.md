@@ -7,7 +7,11 @@ A tiny, open-source, 100% reversible fix that unlocks **90 Hz mode on the Pimax 
 - **Pimax EVO** (native mode and **Pimax EVO OpenPort**)
 - **SteamVR Direct Mode & SBoys3 (`CustomHeadsetOpenVR`)**
 
-> **Support:** This fix is completely free and open-source under the MIT License. If it helped get your Dream Air SE running at 90 Hz on AMD, optional donations are always appreciated via **PayPal**: [https://paypal.me/Dvgportor](https://paypal.me/Dvgportor)
+> [!TIP]
+> **Support This Project**
+> This fix is 100% free and open-source (MIT License). If it unlocked 90 Hz on your Dream Air SE with AMD and saved you hours of troubleshooting (or a GPU swap!), optional donations are greatly appreciated:
+>
+> [![Donate via PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/Dvgportor)
 
 ---
 
