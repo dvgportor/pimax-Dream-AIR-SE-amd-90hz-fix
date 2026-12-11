@@ -22,10 +22,23 @@ call "!VSINSTALL!\VC\Auxiliary\Build\vcvars64.bat" >nul
 if errorlevel 1 exit /b 1
 
 :compile
+echo === [1/2] Building amdlvr64.dll ===
 rc /nologo /fo "%~dp0amdlvr64.res" "%~dp0amdlvr64.rc"
 if errorlevel 1 exit /b 1
 cl /nologo /O2 /MT /W4 /EHsc /LD "%~dp0amdlvr64_proxy.cpp" "%~dp0amdlvr64.res" /Fe:"%~dp0amdlvr64.dll" /link /DEF:"%~dp0amdlvr64.def" /OPT:REF /OPT:ICF
 if errorlevel 1 exit /b 1
-del /q "%~dp0amdlvr64_proxy.obj" "%~dp0amdlvr64.exp" "%~dp0amdlvr64.lib" "%~dp0amdlvr64.res" 2>nul
-echo Build succeeded: %~dp0amdlvr64.dll
+
+echo === [2/2] Building PimaxAMD90HzFix-Setup-v0.1.exe ===
+rc /nologo /I "%~dp0." /fo "%~dp0installer.res" "%~dp0installer.rc"
+if errorlevel 1 exit /b 1
+cl /nologo /O2 /MT /W4 /EHsc /DUNICODE /D_UNICODE "%~dp0installer.cpp" "%~dp0installer.res" /Fe:"%~dp0PimaxAMD90HzFix-Setup-v0.1.exe" /link /SUBSYSTEM:WINDOWS /OPT:REF /OPT:ICF /MANIFEST:EMBED /MANIFESTUAC:NO /MANIFESTINPUT:"%~dp0installer.manifest"
+if errorlevel 1 exit /b 1
+
+del /q "%~dp0amdlvr64_proxy.obj" "%~dp0amdlvr64.exp" "%~dp0amdlvr64.lib" "%~dp0amdlvr64.res" "%~dp0installer.obj" "%~dp0installer.res" 2>nul
+
+echo.
+echo Build succeeded:
+echo   %~dp0amdlvr64.dll
+echo   %~dp0PimaxAMD90HzFix-Setup-v0.1.exe
 certutil -hashfile "%~dp0amdlvr64.dll" SHA256 | findstr /V "CertUtil"
+certutil -hashfile "%~dp0PimaxAMD90HzFix-Setup-v0.1.exe" SHA256 | findstr /V "CertUtil"

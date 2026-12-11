@@ -7,6 +7,8 @@ A tiny, open-source, 100% reversible fix that unlocks **90 Hz mode on the Pimax 
 - **Pimax EVO** (native mode and **Pimax EVO OpenPort**)
 - **SteamVR Direct Mode & SBoys3 (`CustomHeadsetOpenVR`)**
 
+> **Support:** This fix is completely free and open-source under the MIT License. If it helped get your Dream Air SE running at 90 Hz on AMD, optional donations are always appreciated via **PayPal**: [https://paypal.me/Dvgportor](https://paypal.me/Dvgportor)
+
 ---
 
 ## What It Does
@@ -32,16 +34,23 @@ No original Pimax, SteamVR, Windows, AMD driver, or headset firmware files are m
 
 ## Installation
 
-1. Download **`pimax-amd-90hz-fix-v0.1.zip`** from the [Releases](../../releases) page (or compile it yourself using `build.bat`).
-2. Extract the ZIP archive to any folder.
-3. Right-click **`install.bat`** and select **Run as administrator**.
+### Option 1 — One-Click Installer (Recommended)
+
+1. Download **`PimaxAMD90HzFix-Setup-v0.1.exe`** from the [Releases](../../releases) page.
+2. Double-click **`PimaxAMD90HzFix-Setup-v0.1.exe`** and accept the Administrator (UAC) prompt.
+   - *(Note: Because this is an unsigned open-source community release, Windows SmartScreen may show a warning — click **More info → Run anyway**, or verify the SHA-256 hash / build from source below.)*
+3. Click **Install / Update Fix**.
 
 The installer automatically:
-- Stops SteamVR and Pimax (`PiServiceLauncher` / `pi_server.exe`).
-- Copies `amdlvr64.dll` into your Pimax Runtime folder and SteamVR `bin\win64` folder (auto-detected from the Windows Registry).
-- Restarts Pimax (`PiServiceLauncher`).
+- Detects Pimax Play / Pimax EVO and SteamVR (including custom Steam library drives).
+- Cleanly stops and restarts SteamVR and Pimax (`PiServiceLauncher` / `pi_server.exe`).
+- Installs `amdlvr64.dll` without overwriting any stock files.
+- Registers a standard uninstaller in **Windows Settings → Installed Apps**.
 
-> **Manual installation:** Copy `amdlvr64.dll` next to `pi_server.exe` (typically `C:\Program Files\Pimax\Runtime\`) and/or `vrcompositor.exe` (typically `C:\Program Files (x86)\Steam\steamapps\common\SteamVR\bin\win64\`), then restart Pimax and SteamVR.
+### Option 2 — Portable ZIP (Manual / Power Users)
+
+1. Download and extract **`pimax-amd-90hz-fix-v0.1.zip`** from the [Releases](../../releases) page.
+2. Right-click **`install.bat`** → **Run as administrator** (or manually copy `amdlvr64.dll` next to `pi_server.exe` and/or `vrcompositor.exe`).
 
 ---
 
@@ -62,7 +71,7 @@ The installer automatically:
 
 ## How to Verify It's Working
 
-After launching Pimax or SteamVR, open:
+Click **View Log** in the installer, or open:
 ```text
 %LOCALAPPDATA%\Pimax\runtime\amdlvr64_90hz_fix.log
 ```
@@ -74,14 +83,17 @@ A successful 90 Hz switch logs a line ending in `=> rc=0`, for example:
 
 ## Troubleshooting
 
-- **SteamVR still shows 72 Hz:** Make sure SteamVR was completely closed and restarted after running `install.bat`, that `amdlvr64.dll` is present in `SteamVR\bin\win64\`, and that `profile.json` has `"display_timing_selection": 1` (or use `amdlvr64_force_hz.txt` with `90`).
-- **After a Pimax Play / EVO or SteamVR update:** Updates rarely delete extra files, but if 90 Hz stops working after an update, just run `install.bat` as administrator again.
+- **SteamVR still shows 72 Hz:** Make sure SteamVR was completely closed and restarted after installing, that `amdlvr64.dll` is present in `SteamVR\bin\win64\`, and that `profile.json` has `"display_timing_selection": 1` (or use `amdlvr64_force_hz.txt` with `90`).
+- **After a Pimax Play / EVO or SteamVR update:** If 90 Hz stops working after a software update, just run **`PimaxAMD90HzFix-Setup-v0.1.exe`** and click **Install / Update Fix** again.
 
 ---
 
 ## Uninstall (100% Reversible)
 
-Right-click **`uninstall.bat`** and select **Run as administrator**.
+Use **any** of these methods:
+- Uninstall **"Pimax Dream Air SE - AMD 90 Hz Fix"** from **Windows Settings → Installed Apps** (Control Panel → Programs and Features), **or**
+- Run **`PimaxAMD90HzFix-Setup-v0.1.exe`** again and click **Uninstall Fix**, **or**
+- Right-click **`uninstall.bat`** → **Run as administrator** (portable ZIP).
 
 This removes both copies of `amdlvr64.dll` and restarts Pimax, restoring everything completely to stock.
 
@@ -95,15 +107,7 @@ Requires Visual Studio (2019 / 2022 / 2026) or Visual Studio Build Tools with C+
 build.bat
 ```
 
-Produces a standalone x64 `amdlvr64.dll` (only depends on `KERNEL32.dll`) and prints its SHA-256 checksum. Reproducible builds also run automatically via [GitHub Actions](.github/workflows/build.yml).
-
----
-
-## Support
-
-This fix is completely free and open-source under the MIT License. If it helped get your Dream Air SE running at 90 Hz on AMD, optional donations are always appreciated:
-
-- **PayPal:** [https://paypal.me/Dvgportor](https://paypal.me/Dvgportor)
+Compiles both standalone x64 `amdlvr64.dll` (only depends on `KERNEL32.dll`) and `PimaxAMD90HzFix-Setup-v0.1.exe` (with `amdlvr64.dll` embedded), and prints their SHA-256 checksums. Reproducible builds also run automatically via [GitHub Actions](.github/workflows/build.yml).
 
 ---
 

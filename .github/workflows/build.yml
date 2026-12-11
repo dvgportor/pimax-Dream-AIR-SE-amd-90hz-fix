@@ -1,4 +1,4 @@
-name: Build amdlvr64.dll
+name: Build Release Binaries
 
 on:
   push:
@@ -15,24 +15,29 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build x64 Release DLL
+      - name: Build amdlvr64.dll and Setup EXE
         shell: cmd
         run: build.bat
 
-      - name: Package Release ZIP
+      - name: Package Release Artifacts
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item amdlvr64.dll, install.bat, uninstall.bat, README.md, TECHNICAL_REPORT.md, LICENSE -Destination dist\
-          $hash = (Get-FileHash dist\amdlvr64.dll -Algorithm SHA256).Hash.ToLower()
-          "$hash  amdlvr64.dll" | Out-File -Encoding ascii dist\SHA256SUMS.txt
-          Compress-Archive -Path dist\* -DestinationPath pimax-amd-90hz-fix.zip -Force
+          New-Item -ItemType Directory -Force -Path dist\pkg | Out-Null
+          Copy-Item amdlvr64.dll, install.bat, uninstall.bat, README.md, TECHNICAL_REPORT.md, LICENSE -Destination dist\pkg\
+          $dllHash = (Get-FileHash dist\pkg\amdlvr64.dll -Algorithm SHA256).Hash.ToLower()
+          "$dllHash  amdlvr64.dll" | Out-File -Encoding ascii dist\pkg\SHA256SUMS.txt
+          Compress-Archive -Path dist\pkg\* -DestinationPath dist\pimax-amd-90hz-fix-v0.1.zip -Force
+          Copy-Item PimaxAMD90HzFix-Setup-v0.1.exe -Destination dist\
+          $exeHash = (Get-FileHash dist\PimaxAMD90HzFix-Setup-v0.1.exe -Algorithm SHA256).Hash.ToLower()
+          $zipHash = (Get-FileHash dist\pimax-amd-90hz-fix-v0.1.zip -Algorithm SHA256).Hash.ToLower()
+          "$exeHash  PimaxAMD90HzFix-Setup-v0.1.exe`r`n$zipHash  pimax-amd-90hz-fix-v0.1.zip`r`n$dllHash  amdlvr64.dll" | Out-File -Encoding ascii dist\SHA256SUMS.txt
           Get-Content dist\SHA256SUMS.txt
 
-      - name: Upload Build Artifact
+      - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: pimax-amd-90hz-fix
+          name: pimax-amd-90hz-fix-v0.1
           path: |
-            pimax-amd-90hz-fix.zip
+            dist/PimaxAMD90HzFix-Setup-v0.1.exe
+            dist/pimax-amd-90hz-fix-v0.1.zip
             dist/SHA256SUMS.txt
