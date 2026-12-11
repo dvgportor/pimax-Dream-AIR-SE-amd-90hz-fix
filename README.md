@@ -1,74 +1,89 @@
 # Pimax Dream Air SE — AMD 90 Hz Fix (`v0.1`)
 
-A tiny, open-source, 100% reversible fix that gets **90 Hz mode working on the Pimax Dream Air SE with AMD Radeon GPUs** (RX 9070 XT, RX 7900 XTX, and other AMD GPUs on Adrenalin).
+A tiny, open-source, 100% reversible fix that unlocks **90 Hz mode on the Pimax Dream Air SE with AMD Radeon GPUs** (RX 9070 XT, RX 7900 XTX, and other AMD GPUs on Adrenalin).
 
-Works with both **Pimax Play** and **SteamVR / SBoys3 (`CustomHeadsetOpenVR`)**.
+### Supported Setups
+- **Pimax Play** (native mode)
+- **Pimax EVO** (native mode and **Pimax EVO OpenPort**)
+- **SteamVR Direct Mode & SBoys3 (`CustomHeadsetOpenVR`)**
 
 ---
 
 ## What It Does
 
-This project provides a small `amdlvr64.dll` proxy that sits next to Pimax Play and SteamVR and forwards everything to AMD's real driver in `Windows\System32`. It fixes two AMD-specific issues without modifying any Pimax, SteamVR, Windows, or headset firmware files:
+This project provides a small `amdlvr64.dll` proxy placed next to Pimax (`pi_server.exe`) and SteamVR (`vrcompositor.exe`). It forwards everything to AMD's official LiquidVR driver in `Windows\System32` while fixing two AMD-specific issues:
 
-- **Fixes the 90 Hz black screen in Pimax Play:** Due to a tiny rounding mismatch between the Dream Air SE's EDID and AMD's display driver, requesting 90 Hz (or switching back to 72 Hz) fails and puts the headset into a disconnect loop. The proxy adjusts the requested pixel clock by a few kHz so AMD's driver accepts the headset's native 90 Hz / 72 Hz timing cleanly.
-- **Unlocks 90 Hz in SteamVR / SBoys3 (`CustomHeadsetOpenVR`):** On AMD GPUs, SteamVR never asks the headset to switch away from its default 72 Hz boot mode. When SteamVR opens the Dream Air SE, the proxy automatically switches it to 90 Hz (or 72 Hz) based on your Pimax setting.
+- **Fixes the 90 Hz black screen in Pimax Play / Pimax EVO:** A tiny rounding mismatch between the Dream Air SE's EDID and AMD's display driver causes 90 Hz mode switches (and switching back to 72 Hz) to fail in an endless disconnect loop. The proxy adjusts the requested pixel clock by a few kHz so AMD's driver accepts the headset's native 90 Hz / 72 Hz mode cleanly.
+- **Unlocks 90 Hz in Pimax EVO OpenPort + SteamVR / SBoys3 (`CustomHeadsetOpenVR`):** On AMD GPUs, SteamVR never asks the headset to switch away from its default 72 Hz boot mode. When SteamVR opens the Dream Air SE, the proxy automatically switches it to 90 Hz (or 72 Hz) based on your Pimax setting.
 
-*(Curious about the exact EDID data, driver disassembly, and upstream fixes for AMD/Pimax/Valve? See [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md).)*
+No original Pimax, SteamVR, Windows, AMD driver, or headset firmware files are modified or overwritten.
+
+*(For the full EDID dump, driver analysis, live telemetry, and recommended upstream fixes for AMD, Pimax, and Valve, see [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md).)*
 
 ---
 
 ## Requirements
 
 - **Headset:** Pimax Dream Air SE
-- **GPU:** AMD Radeon GPU (Windows 10/11 64-bit)
-- **Software:** Pimax Play (and optionally SteamVR / SBoys3 `CustomHeadsetOpenVR`)
+- **GPU:** AMD Radeon GPU (Windows 10 / 11 64-bit)
+- **Software:** Pimax Play / Pimax EVO (and optionally SteamVR / SBoys3 `CustomHeadsetOpenVR`)
 
 ---
 
 ## Installation
 
-1. Download **`pimax-amd-90hz-fix-v0.1.zip`** from the [Releases](../../releases) page (or compile it yourself with `build.bat`).
-2. Extract the ZIP to any folder.
-3. Right-click **`install.bat`** and choose **Run as administrator**.
+1. Download **`pimax-amd-90hz-fix-v0.1.zip`** from the [Releases](../../releases) page (or compile it yourself using `build.bat`).
+2. Extract the ZIP archive to any folder.
+3. Right-click **`install.bat`** and select **Run as administrator**.
 
 The installer automatically:
 - Stops SteamVR and Pimax (`PiServiceLauncher` / `pi_server.exe`).
 - Copies `amdlvr64.dll` into your Pimax Runtime folder and SteamVR `bin\win64` folder (auto-detected from the Windows Registry).
 - Restarts Pimax (`PiServiceLauncher`).
 
-No original files are overwritten or modified.
+> **Manual installation:** Copy `amdlvr64.dll` next to `pi_server.exe` (typically `C:\Program Files\Pimax\Runtime\`) and/or `vrcompositor.exe` (typically `C:\Program Files (x86)\Steam\steamapps\common\SteamVR\bin\win64\`), then restart Pimax and SteamVR.
 
 ---
 
 ## How to Use
 
-### Pimax Play
-1. Open **Pimax Play** and switch the refresh rate to **90 Hz** (or back to **72 Hz**) as normal.
+### Pimax Play / Pimax EVO (Native Mode)
+1. Open **Pimax Play / Pimax EVO** and select **90 Hz** (or switch back to **72 Hz**) normally.
 
-### SteamVR + SBoys3 (`CustomHeadsetOpenVR`)
-1. Set your Dream Air SE to **90 Hz (Upscale)** in Pimax Play (so `"display_timing_selection": 1` is saved in `%LOCALAPPDATA%\Pimax\runtime\profile.json`).
-2. In **SBoys3 / CustomHeadset**, set the Dream Air SE resolution to **2K (`1920x1920`)**.
-3. Restart **SteamVR**. SteamVR Settings → General should now show **90 Hz**.
+### Pimax EVO OpenPort + SteamVR / SBoys3 (`CustomHeadsetOpenVR`)
+1. Make sure the Dream Air SE is set to **90 Hz (Upscale)** in Pimax Play / Pimax EVO (saved as `"display_timing_selection": 1` in `%LOCALAPPDATA%\Pimax\runtime\profile.json`).
+2. In **SBoys3 (`CustomHeadset`)**, set the Dream Air SE display resolution to **2K (`1920x1920`)**.
+3. Start **Pimax EVO OpenPort** and launch (or restart) **SteamVR**.
+4. Open **SteamVR Settings → General** — **Refresh Rate** should now show **90 Hz**.
 
-> **Optional manual override (SteamVR):** To force 90 Hz or 72 Hz in SteamVR without touching Pimax Play, create `%LOCALAPPDATA%\Pimax\runtime\amdlvr64_force_hz.txt` containing just `90` or `72`, then restart SteamVR.
+> **Optional manual override (SteamVR):** To force 90 Hz or 72 Hz in SteamVR independently of Pimax's `profile.json`, create a text file at `%LOCALAPPDATA%\Pimax\runtime\amdlvr64_force_hz.txt` containing only `90` or `72`, then restart SteamVR.
 
 ---
 
 ## How to Verify It's Working
 
-After starting Pimax Play or SteamVR, check the log file at:
+After launching Pimax or SteamVR, open:
 ```text
 %LOCALAPPDATA%\Pimax\runtime\amdlvr64_90hz_fix.log
 ```
-You should see a line ending in `=> rc=0` confirming the 90 Hz switch succeeded.
+A successful 90 Hz switch logs a line ending in `=> rc=0`, for example:
+- Pimax Play / EVO: `SetDisplayMode 3840x1920 ... bumped pclk 769820 -> 769824 kHz ... => rc=0`
+- SteamVR / SBoys3: `vrcompositor auto-switch Dream Air SE -> 3840x1920 @ 769824 kHz (90 Hz) => rc=0`
 
 ---
 
-## Uninstall
+## Troubleshooting
 
-Right-click **`uninstall.bat`** and choose **Run as administrator**.
+- **SteamVR still shows 72 Hz:** Make sure SteamVR was completely closed and restarted after running `install.bat`, that `amdlvr64.dll` is present in `SteamVR\bin\win64\`, and that `profile.json` has `"display_timing_selection": 1` (or use `amdlvr64_force_hz.txt` with `90`).
+- **After a Pimax Play / EVO or SteamVR update:** Updates rarely delete extra files, but if 90 Hz stops working after an update, just run `install.bat` as administrator again.
 
-This removes both copies of `amdlvr64.dll` and restarts Pimax, restoring everything 100% to stock.
+---
+
+## Uninstall (100% Reversible)
+
+Right-click **`uninstall.bat`** and select **Run as administrator**.
+
+This removes both copies of `amdlvr64.dll` and restarts Pimax, restoring everything completely to stock.
 
 ---
 
@@ -80,10 +95,20 @@ Requires Visual Studio (2019 / 2022 / 2026) or Visual Studio Build Tools with C+
 build.bat
 ```
 
-Builds a standalone 64-bit `amdlvr64.dll` (zero external dependencies beyond `KERNEL32.dll`) and prints its SHA-256 hash.
+Produces a standalone x64 `amdlvr64.dll` (only depends on `KERNEL32.dll`) and prints its SHA-256 checksum. Reproducible builds also run automatically via [GitHub Actions](.github/workflows/build.yml).
 
 ---
 
-## License
+## Support
 
-MIT — see [LICENSE](LICENSE).
+This fix is completely free and open-source under the MIT License. If it helped get your Dream Air SE running at 90 Hz on AMD, optional donations are always appreciated:
+
+- **PayPal:** [https://paypal.me/Dvgportor](https://paypal.me/Dvgportor)
+
+---
+
+## Disclaimer & License
+
+This is an **unofficial community project** and is not affiliated with, endorsed by, or supported by Pimax, AMD, or Valve. Use at your own discretion.
+
+Licensed under the **MIT License** — see [LICENSE](LICENSE).
