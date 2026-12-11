@@ -20,7 +20,7 @@ This project provides a small `amdlvr64.dll` proxy placed next to Pimax (`pi_ser
 
 No original Pimax, SteamVR, Windows, AMD driver, or headset firmware files are modified or overwritten.
 
-*(For the full EDID dump, driver analysis, live telemetry, and recommended upstream fixes for AMD, Pimax, and Valve, see [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md).)*
+*(If you are from AMD, Pimax, or Valve engineering and would like the full technical root-cause report and telemetry, feel free to open an issue or reach out.)*
 
 ---
 

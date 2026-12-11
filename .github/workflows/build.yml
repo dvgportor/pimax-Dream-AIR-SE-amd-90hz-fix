@@ -23,7 +23,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist\pkg | Out-Null
-          Copy-Item amdlvr64.dll, install.bat, uninstall.bat, README.md, TECHNICAL_REPORT.md, LICENSE -Destination dist\pkg\
+          Copy-Item amdlvr64.dll, install.bat, uninstall.bat, README.md, LICENSE -Destination dist\pkg\
           $dllHash = (Get-FileHash dist\pkg\amdlvr64.dll -Algorithm SHA256).Hash.ToLower()
           "$dllHash  amdlvr64.dll" | Out-File -Encoding ascii dist\pkg\SHA256SUMS.txt
           Compress-Archive -Path dist\pkg\* -DestinationPath dist\pimax-amd-90hz-fix-v0.1.zip -Force
